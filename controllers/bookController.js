@@ -1,10 +1,16 @@
 import Book from "../models/Book.js";
+import fs from "fs";
+import { fileURLToPath } from "url";
+import path from "path";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(path.dirname(__filename));
 
 export const addNewBook = async (req, res) => {
   try {
     const { title, author, genre, price, publishedYear } = req.body;
     const coverImage = req.file.filename;
-    const book = await Book.create({
+    await Book.create({
       title,
       author,
       genre,
@@ -41,9 +47,96 @@ export const getAllBooks = async (req, res) => {
 export const getBookById = async (req, res) => {
   try {
     const book = await Book.findById(req.params.id);
+    if (!book) {
+      return res.status(404).json({
+        status: "error",
+        message: "Book not found",
+      });
+    }
     res.status(200).json({
       status: "success",
       data: book,
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      error: error.message,
+    });
+  }
+};
+
+export const updateBook = async (req, res) => {
+  try {
+    const { title, author, genre, price, publishedYear } = req.body;
+    const updateDetails = {
+      title,
+      author,
+      genre,
+      price: Number(price),
+      publishedYear: Number(publishedYear),
+    };
+    if (req.file) {
+      updateDetails.coverImage = req.file.filename;
+    }
+
+    const book = await Book.findById(req.params.id);
+    if (!book) {
+      return res.status(404).json({
+        status: "error",
+        message: "Book not found",
+      });
+    }
+    const oldImage = book.coverImage;
+
+    const updatedBook = await Book.findByIdAndUpdate(
+      req.params.id,
+      updateDetails,
+      { returnDocument: "after", runValidators: true },
+    );
+
+    if (req.file && oldImage) {
+      const uploadsPath = path.join(__dirname, "uploads", oldImage);
+      fs.unlink(uploadsPath, (err) => {
+        if (err) {
+          console.log(`${oldImage} deleteing failed`);
+          return;
+        }
+        console.log(`${oldImage} have deleted successfully`);
+      });
+    }
+    res.status(200).json({
+      updatedBook,
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      error: error.message,
+    });
+  }
+};
+
+export const deleteBookById = async (req, res) => {
+  try {
+    const book = await Book.findById(req.params.id);
+    if (!book) {
+      return res.status(404).json({
+        status: "error",
+        message: "Book not found",
+      });
+    }
+    const coverImage = book.coverImage;
+    await Book.findByIdAndDelete(req.params.id);
+    const coverImagePath = path.join(__dirname, "uploads", coverImage);
+    fs.unlink(coverImagePath, (err) => {
+      if (err) {
+        console.log(`${coverImage} deleteing failed`);
+        return;
+      }
+      console.log(`${coverImage} have deleted successfully`);
+    });
+    res.status(200).json({
+      status: "success",
+      message: "book deleted successfully",
     });
   } catch (error) {
     res.status(500).json({
