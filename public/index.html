@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Library</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div class="header">
+      <h1>BOOK LIBRARY</h1>
+      <button type="button" onclick="addModalOpen()">ADD BOOK</button>
+    </div>
+    <div id="addModal" class="modal">
+      <div class="modal-content">
+        <button type="button" onclick="addModalClose()">CLOSE</button>
+        <h2>Add New Book</h2>
+        <form id="bookForm" enctype="multipart/form-data">
+          <div class="form-group">
+            <label for="title">Book Title</label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              placeholder="Enter book title"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="author">Author</label>
+            <input
+              type="text"
+              id="author"
+              name="author"
+              placeholder="Enter author name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="genre">Genre</label>
+            <select id="genre" name="genre" required>
+              <option value="" disabled selected>Select Genre</option>
+              <option value="Fiction">Fiction</option>
+              <option value="Science">Science</option>
+              <option value="History">History</option>
+              <option value="Tech">Tech</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="price">Price (₹)</label>
+            <input
+              type="number"
+              id="price"
+              name="price"
+              placeholder="Enter book price"
+              min="0"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="publishedYear">Published Year</label>
+            <input
+              type="number"
+              id="publishedYear"
+              name="publishedYear"
+              placeholder="Enter published year"
+              min="1000"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="coverImage">Cover Image</label>
+            <input
+              type="file"
+              id="coverImage"
+              name="coverImage"
+              accept="image/*"
+              required
+              onchange="previewImage()"
+            />
+            <img id="imagePreview" src="" alt="coverImage Preview" />
+          </div>
+
+          <button type="submit">Add Book</button>
+        </form>
+      </div>
+    </div>
+    <div class="container">
+      <div id="books-container" class="book-list"></div>
+    </div>
+    <div id="deleteModal" class="modal"></div>
+    <div id="editModal" class="modal"></div>
+    <script src="/js/app.js"></script>
+  </body>
+</html>

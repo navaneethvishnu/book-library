@@ -10,7 +10,7 @@ export const addNewBook = async (req, res) => {
   try {
     const { title, author, genre, price, publishedYear } = req.body;
     const coverImage = req.file.filename;
-    await Book.create({
+    const book = await Book.create({
       title,
       author,
       genre,
@@ -18,9 +18,11 @@ export const addNewBook = async (req, res) => {
       publishedYear: Number(publishedYear),
       coverImage,
     });
-    res
-      .status(201)
-      .json({ status: "success", message: "Book created successfully" });
+    res.status(201).json({
+      status: "success",
+      message: "Book created successfully",
+      data: book,
+    });
   } catch (error) {
     res.status(500).json({
       status: "error",
@@ -34,6 +36,7 @@ export const getAllBooks = async (req, res) => {
     const books = await Book.find();
     res.status(200).json({
       status: "success",
+      message: "Fetched books successfully",
       data: books,
     });
   } catch (error) {
