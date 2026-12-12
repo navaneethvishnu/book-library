@@ -5,10 +5,10 @@ import booksRouter from "./routes/bookRoutes.js";
 
 dotenv.config();
 
-const PORT = process.env.PORT || 5000;
+const PORT: number = Number(process.env.PORT) || 5000;
 const app = express();
-app.use("/uploads", express.static("uploads"));
-app.use(express.static("public"));
+app.use("/uploads", express.static("dist/src/uploads"));
+app.use(express.static("dist/public"));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -18,4 +18,4 @@ connectDB()
   .then(() => {
     app.listen(PORT, () => console.log(`server running on port ${PORT}`));
   })
-  .catch((err) => console.log(err));
+  .catch((err: unknown) => console.log(err));

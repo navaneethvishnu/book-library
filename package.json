@@ -10,11 +10,18 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "build": "tsc && mkdir -p dist/public && cp public/index.html dist/public/ && cp -R public/css dist/public/",
+    "start": "node dist/src/server.js",
+    "dev": "nodemon dist/src/server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
 }

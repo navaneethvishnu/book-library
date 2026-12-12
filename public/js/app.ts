@@ -1,24 +1,38 @@
-const addModal = document.getElementById("addModal");
-const deleteModal = document.getElementById("deleteModal");
-const editModal = document.getElementById("editModal");
-const bookList = document.getElementById("books-container");
-const bookForm = document.getElementById("bookForm");
-const coverImage = document.getElementById("coverImage");
-const imagePreview = document.getElementById("imagePreview");
+const addModal = document.getElementById("addModal") as HTMLElement;
+const deleteModal = document.getElementById("deleteModal") as HTMLElement;
+const editModal = document.getElementById("editModal") as HTMLElement;
+const bookList = document.getElementById("books-container") as HTMLElement;
+const bookForm = document.getElementById("bookForm") as HTMLFormElement;
+const coverImage = document.getElementById("coverImage") as HTMLInputElement;
+const imagePreview = document.getElementById(
+  "imagePreview",
+) as HTMLImageElement;
+
+interface Book {
+  _id: string;
+  title: string;
+  author: string;
+  genre: string;
+  price: number;
+  publishedYear: number;
+  coverImage: string;
+}
 
 //ADD MODAL
 function addModalOpen() {
-  addModal.style.display = "block";
+  if (addModal) addModal.style.display = "block";
 }
 
 function addModalClose() {
-  addModal.style.display = "none";
+  if (addModal) addModal.style.display = "none";
 }
 
 //DELETE MODAL
-function deleteModalOpen(id) {
-  deleteModal.innerHTML = "";
-  deleteModal.style.display = "block";
+function deleteModalOpen(id: string) {
+  if (deleteModal) {
+    deleteModal.innerHTML = "";
+    deleteModal.style.display = "block";
+  }
   const modalContent = document.createElement("div");
   modalContent.classList.add("modal-content");
 
@@ -28,18 +42,19 @@ function deleteModalOpen(id) {
     <button type="button" onclick="deleteBook('${id}')">YES</button>
     <button type="button" onclick="deleteModalClose()">NO</button>
   `;
-
-  deleteModal.appendChild(modalContent);
+  if (deleteModal) deleteModal.appendChild(modalContent);
 }
 
 function deleteModalClose() {
-  deleteModal.style.display = "none";
-  deleteModal.innerHTML = "";
+  if (deleteModal) {
+    deleteModal.style.display = "none";
+    deleteModal.innerHTML = "";
+  }
 }
 
 //IMAGE PREVIEW
-function previewImage(input, preview) {
-  const file = input.files[0];
+function previewImage(input: HTMLInputElement, preview: HTMLImageElement) {
+  const file = input.files?.[0];
 
   if (file) {
     preview.src = URL.createObjectURL(file);
@@ -50,69 +65,80 @@ function previewImage(input, preview) {
 }
 
 //form image preview
-coverImage.addEventListener("change", () => {
-  previewImage(coverImage, imagePreview);
-});
+if (coverImage) {
+  coverImage.addEventListener("change", () => {
+    previewImage(coverImage, imagePreview);
+  });
+}
 
 //ADD BOOK
-bookForm.addEventListener("submit", async (e) => {
-  e.preventDefault();
+if (bookForm) {
+  bookForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-  const imageSize = 2 * 1024 * 1024;
-  const title = document.getElementById("title").value.trim();
-  const publishedYear = Number(document.getElementById("publishedYear").value);
-  const image = coverImage.files[0];
+    const imageSize = 2 * 1024 * 1024;
+    const title = (
+      document.getElementById("title") as HTMLInputElement
+    ).value.trim();
+    const publishedYear = Number(
+      (document.getElementById("publishedYear") as HTMLInputElement).value,
+    );
+    const coverImage = document.getElementById(
+      "coverImage",
+    ) as HTMLInputElement;
+    const image = coverImage?.files?.[0];
 
-  if (title.length < 2) {
-    alert("Title must contain at least 2 characters");
-    return;
-  }
-
-  if (publishedYear < 1000 || publishedYear > new Date().getFullYear()) {
-    alert("Enter a valid Published Year");
-    return;
-  }
-
-  if (!image) {
-    alert("Please select a cover image");
-    return;
-  }
-
-  if (image.size > imageSize) {
-    alert("Cover image must be less than 2MB");
-    return;
-  }
-
-  const formData = new FormData(bookForm);
-
-  try {
-    const response = await fetch("http://localhost:3000/api/books", {
-      method: "POST",
-      body: formData,
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      alert("Adding new book failed");
+    if (title.length < 2) {
+      alert("Title must contain at least 2 characters");
       return;
     }
 
-    alert("Book added successfully");
+    if (publishedYear < 1000 || publishedYear > new Date().getFullYear()) {
+      alert("Enter a valid Published Year");
+      return;
+    }
 
-    bookForm.reset();
+    if (!image) {
+      alert("Please select a cover image");
+      return;
+    }
 
-    imagePreview.style.display = "none";
+    if (image.size > imageSize) {
+      alert("Cover image must be less than 2MB");
+      return;
+    }
 
-    addModalClose();
+    const formData = new FormData(bookForm);
 
-    fetchAllBooks();
+    try {
+      const response = await fetch("http://localhost:3000/api/books", {
+        method: "POST",
+        body: formData,
+      });
 
-    console.log(result);
-  } catch (error) {
-    console.error(error);
-  }
-});
+      const result = await response.json();
+
+      if (!response.ok) {
+        alert("Adding new book failed");
+        return;
+      }
+
+      alert("Book added successfully");
+
+      bookForm.reset();
+      if (imagePreview) {
+        imagePreview.style.display = "none";
+      }
+      addModalClose();
+
+      fetchAllBooks();
+
+      console.log(result);
+    } catch (error) {
+      console.error(error);
+    }
+  });
+}
 
 //FETCH BOOKS
 async function fetchAllBooks() {
@@ -130,7 +156,7 @@ async function fetchAllBooks() {
 
     bookList.innerHTML = "";
 
-    booksData.forEach((bookData) => {
+    booksData.forEach((bookData: Book) => {
       const id = bookData._id;
 
       const book = document.createElement("div");
@@ -167,7 +193,7 @@ async function fetchAllBooks() {
 }
 
 //DELETE BOOK
-async function deleteBook(id) {
+async function deleteBook(id: string) {
   try {
     const response = await fetch(`http://localhost:3000/api/books/${id}`, {
       method: "DELETE",
@@ -194,7 +220,7 @@ function editModalClose() {
   editModal.innerHTML = "";
 }
 
-async function editModalOpen(id) {
+async function editModalOpen(id: string) {
   editModal.innerHTML = "";
   editModal.style.display = "block";
   try {
@@ -286,21 +312,32 @@ async function editModalOpen(id) {
     `;
 
     editModal.appendChild(modalContent);
-    document.getElementById("editGenre").value = book.genre;
-    const editCoverImage = document.getElementById("editCoverImage");
-    const editImagePreview = document.getElementById("editImagePreview");
+    const editGenre = document.getElementById("editGenre") as HTMLSelectElement;
+    editGenre.value = book.genre;
+    const editCoverImage = document.getElementById(
+      "editCoverImage",
+    ) as HTMLInputElement;
+    const editImagePreview = document.getElementById(
+      "editImagePreview",
+    ) as HTMLImageElement;
     editCoverImage.addEventListener("change", () => {
       previewImage(editCoverImage, editImagePreview);
     });
 
-    const editBookForm = document.getElementById("editBookForm");
+    const editBookForm = document.getElementById(
+      "editBookForm",
+    ) as HTMLFormElement;
     editBookForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const title = document.getElementById("editTitle").value.trim();
-      const publishedYear = Number(
-        document.getElementById("editPublishedYear").value,
-      );
-      const image = editCoverImage.files[0];
+      const titleElement = document.getElementById(
+        "editTitle",
+      ) as HTMLInputElement;
+      const title = titleElement.value.trim();
+      const publishedYearElement = document.getElementById(
+        "editPublishedYear",
+      ) as HTMLInputElement;
+      const publishedYear: number = Number(publishedYearElement.value);
+      const image = editCoverImage.files?.[0];
       const imageSize = 2 * 1024 * 1024;
       if (title.length < 2) {
         alert("Title must contain at least 2 characters");
@@ -310,6 +347,7 @@ async function editModalOpen(id) {
         alert("Enter a valid Published Year");
         return;
       }
+
       if (image && image.size > imageSize) {
         alert("Cover image must be less than 2MB");
         return;
